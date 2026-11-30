@@ -2,11 +2,15 @@
   "name": "playwrightautomation",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
   "scripts": {
-    "runAllTests": "npx playwright test",
-    "smoke": "npx playwright test --grep @smoke",
-    "regression": "npx playwright test --grep @regression"
+    "test": "playwright test",
+    "test:smoke": "playwright test --grep @smoke",
+    "test:regression": "playwright test --grep @regression",
+    "test:ecommerce": "playwright test tests/ecommerce",
+    "test:headed": "playwright test --headed",
+    "allure:generate": "allure generate allure-results --clean -o allure-report",
+    "allure:open": "allure open allure-report",
+    "test:allure": "playwright test && npm run allure:generate"
   },
   "keywords": [],
   "author": "",
@@ -17,6 +21,14 @@
     "@azure/playwright": "^1.1.6",
     "@cucumber/cucumber": "^13.0.0",
     "@playwright/test": "^1.60.0",
-    "@types/node": "^25.9.2"
+    "@types/node": "^25.9.2",
+    "allure-commandline": "^2.36.0",
+    "allure-playwright": "^3.4.3",
+    "typescript": "^5.9.3"
   }
 }
+
+
+
+
+

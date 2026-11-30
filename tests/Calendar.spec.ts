@@ -1,10 +1,10 @@
-const {test, expect} = require('@playwright/test')
+import { test, expect } from '@playwright/test';
 
 test('Calendar Automation',async ({page})=>{
 
     const year = "2026";
     const month = "11";
-    const date = "5";
+    const date = "25";
     const actualDate = [month,date,year];
 
     await page.goto("https://rahulshettyacademy.com/seleniumPractise/#/offers");
