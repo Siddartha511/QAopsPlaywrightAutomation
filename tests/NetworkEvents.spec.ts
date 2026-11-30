@@ -1,9 +1,5 @@
-import { test, expect } from '@playwright/test';
-
-const BASE_URL      = 'https://eventhub.rahulshettyacademy.com';
-
-const USER_EMAIL    = 'dsid070511@gmail.com';
-const USER_PASSWORD = 'Sidhu@007';
+import { test, expect, type Page } from '@playwright/test';
+import { eventHubBaseUrl } from '../test-data/ecommerce';
 
 const SIX_EVENTS_RESPONSE = {
   data: [
@@ -27,13 +23,21 @@ const FOUR_EVENTS_RESPONSE = {
   pagination: { page: 1, totalPages: 1, total: 4, limit: 12 },
 };
 
-async function loginAndGoToEvents(page) {
-  await page.goto(`${BASE_URL}/login`);
-  await page.getByLabel('Email').fill(USER_EMAIL);
-  await page.getByLabel('Password').fill(USER_PASSWORD);
-  await page.locator('#login-btn').click();
-  await expect(page.getByRole('link', { name: 'Browse Events →' })).toBeVisible();
-  await page.goto(`${BASE_URL}/events`);
+async function loginAndGoToEvents(page: Page) {
+  expect(eventHubBaseUrl, 'EVENTHUB_BASE_URL is required').toBeTruthy();
+
+  const uniqueId = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const email = `playwright-${uniqueId}@example.com`;
+  const password = 'Test@123456';
+
+  await page.goto(`${eventHubBaseUrl}/register`);
+  await page.getByPlaceholder('you@email.com').fill(email);
+  await page.getByPlaceholder('Min 8 chars, uppercase, number & symbol').fill(password);
+  await page.getByPlaceholder('Repeat your password').fill(password);
+  await page.getByRole('button', { name: 'Create Account' }).click();
+
+  await expect(page.getByRole('link', { name: 'Browse Events →' })).toBeVisible({ timeout: 10_000 });
+  await page.goto(`${eventHubBaseUrl}/events`);
 }
 
 

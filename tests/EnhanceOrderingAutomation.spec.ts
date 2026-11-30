@@ -1,11 +1,13 @@
-const { test, expect } = require('@playwright/test');
+import { test, expect } from '@playwright/test';
+import { ecommerceUser } from '../test-data/ecommerce';
 
 test('@regression load login page', async ({page}) =>{
-    await page.goto("https://rahulshettyacademy.com/client");
+    expect(ecommerceUser.username, 'ECOMMERCE_USERNAME is required').toBeTruthy();
+    expect(ecommerceUser.password, 'ECOMMERCE_PASSWORD is required').toBeTruthy();
 
-
-    await page.getByPlaceholder("email@example.com").fill("dsid070511@gmail.com");
-    await page.getByPlaceholder("enter your passsword").fill("Sidhu@007");
+    await page.goto("/client");
+    await page.getByPlaceholder("email@example.com").fill(ecommerceUser.username);
+    await page.getByPlaceholder("enter your passsword").fill(ecommerceUser.password);
     await page.getByRole("button",{name:"Login"}).click();
     
     await page.waitForLoadState("networkidle");

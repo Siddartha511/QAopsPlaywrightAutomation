@@ -1,39 +1,41 @@
-const { When, Then, Given } = require('@cucumber/cucumber');
-const { POmanager } = require('../../pageObject/POmanager');
-const { expect } = require('@playwright/test')
-const { chromium } = require('playwright')
+import { When, Then, Given } from '@cucumber/cucumber';
+import { POmanager } from '../../pageObject/POmanager';
+import { expect } from '@playwright/test';
+import { chromium } from 'playwright';
+import { baseUrl, ecommerceUser, productName, country } from '../../test-data/ecommerce';
 
-Given('Users details {string} and {string}', { timeout: 100 * 1000 }, async function (username, password) {
-    // Write code here that turns the phrase above into concrete actions
-
+Given('Users details', { timeout: 100 * 1000 }, async function () {
+    expect(ecommerceUser.username, 'ECOMMERCE_USERNAME is required').toBeTruthy();
+    expect(ecommerceUser.password, 'ECOMMERCE_PASSWORD is required').toBeTruthy();
     const browser = await chromium.launch({ headless: false });
-    const context = await browser.newContext();
+    const context = await browser.newContext({ baseURL: baseUrl });
     const page = await context.newPage();
     this.pomanager = new POmanager(page);
 
     const loginPage = this.pomanager.getLoginPage();
     await loginPage.goTo();
-    await loginPage.login(username, password);
+    await loginPage.login(ecommerceUser.username, ecommerceUser.password);
 
 });
-When('Adding {string} to the cart', async function (productName) {
-    // Write code here that turns the phrase above into concrete actions
+When('Adding product to the cart', async function () {
+    expect(productName, 'ECOMMERCE_PRODUCT_NAME is required').toBeTruthy();
     const dashboard = this.pomanager.getDashboard();
     await dashboard.searchProduct(productName);
     await dashboard.navigateToCart();
 
 });
 Then('verify the item is added to the cart', async function () {
+    expect(country, 'ECOMMERCE_COUNTRY is required').toBeTruthy();
     const cartpage = this.pomanager.getCartPage();
-    const visible = await cartpage.productValidation();
+    const visible = await cartpage.productValidation(productName);
     await expect(visible).toBeTruthy();
-    await cartpage.productChecking();
+    await cartpage.checkout(country);
 
 });
 When('Enter valid details to place the order', async function () {
     // Write code here that turns the phrase above into concrete actions
     const Orderverification = this.pomanager.getOrderVerification();
-    await expect(Orderverification.userName).toHaveText("dsid070511@gmail.com");
+    await expect(Orderverification.userName).toHaveText(ecommerceUser.username);
     await Orderverification.emailVerification();
     await expect(Orderverification.ThankYouMsg).toHaveText(" Thankyou for the order. ");
     this.orderId = await Orderverification.getOrdersId();

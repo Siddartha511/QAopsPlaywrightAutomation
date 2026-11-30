@@ -1,5 +1,12 @@
-class OrderVerification {
-    constructor(page) {
+import type { Page } from '@playwright/test';
+
+export class OrderVerification {
+    readonly userName;
+    readonly submitButton;
+    readonly ThankYouMsg;
+    readonly orderId;
+
+    constructor(page: Page) {
         this.userName = page.locator(".user__name [type='text']").first();
         this.submitButton = page.locator(".btnn");
         this.ThankYouMsg = page.locator(".hero-primary");
@@ -7,15 +14,12 @@ class OrderVerification {
 
     }
     async emailVerification() {
-
         await this.submitButton.click();
+        await this.ThankYouMsg.waitFor();
     }
 
     async getOrdersId() {
-        return await this.orderId.textContent();
+        return (await this.orderId.textContent()) || '';
 
     }
-
 }
-
-module.exports = { OrderVerification }
